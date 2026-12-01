@@ -37,11 +37,13 @@ def configure(context):
                         "--param-file",str(write_parameters(output,params))],
              output="screen")]
     if with_state:
+        state_topic = LaunchConfiguration("state_topic").perform(context)
         actions.extend([
             Node(package="controller_manager",executable="spawner",namespace=ns,
                  arguments=["joint_state_broadcaster","-c",ns+"/controller_manager",
                      "--param-file",str(output/"controller_parameters.json")],output="screen"),
             Node(package="mech_exo_state",executable="state_node.py",namespace=ns,
+                 remappings=[("ph_exo/state", state_topic)],
                  parameters=[{"joint_topic":ns+"/joint_state_broadcaster/joint_states",
                      "mapping_confirmed":True,"publish_rate_hz":100.0}],output="screen")])
     return actions
@@ -59,4 +61,6 @@ def generate_launch_description():
             choices=["fixed_pose_v1","dynamic_ref_v1"]),
         DeclareLaunchArgument("profile",default_value="low",choices=["low","prototype"]),
         DeclareLaunchArgument("state",default_value="false",choices=["false","true"]),
+        DeclareLaunchArgument("state_topic", default_value="/ph_exo/state",
+            description="RobotState output topic when state is enabled"),
         OpaqueFunction(function=configure)])

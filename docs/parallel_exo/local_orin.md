@@ -72,6 +72,9 @@ sync/status/build/test统一使用 manifests/orin_runtime.json 选出的运行�
 电脑端 tools/bench_panel/、离线分析脚本、报告与原始数据不部署。
 清单之外的旧受管文件仅在哈希未变时移除，并保留同步事务回滚副本。
 恢复依赖、构建输出和必要ROS测试资源仍保留。
+默认姿态组合、MIT 私有 PTY、原生 MuJoCo、状态过期、AO 和 IMU 验证所用入口及其
+项目内依赖随清单传输。CI 用实际同步选择检查这些入口和 Python 同目录依赖，
+检查入口为 `python -m unittest discover -s tools/ci -p test_orin_runtime.py`。
 
 新面板数据长期存于电脑 tools/bench_panel/data/runs/；正常启动不读取历史。
 异常断线后仅在用户要求回收明确的一轮时运行：

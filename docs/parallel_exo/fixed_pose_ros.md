@@ -21,7 +21,20 @@ mech_bringup安装模型config资源、ph_exo_fixed_pose.json台架模板和ph_e
     ros2 launch mech_bringup ph_exo_fixed_pose.launch.py output:=/本项目中新建目录的绝对路径
 output必须不存在。模型从安装后的share查找。启动成功不等于Following，激活与命令由外部调用方负责。
 
+与上层默认配置联用时，在固定姿态命令后加 `state:=true`，另启
+`ros2 launch mech_assist_control ph_exo_upper.launch.py`。状态发布在 `/ph_exo/state`，
+管理器仍使用 `/ph_exo_manager_launch/controller_manager`。自定义软件图可用
+`state_topic:=<话题>`，并将上层配置的 `hold.state` 设为同一话题。
+
 ## 验证
+使用 `ref01_native` 安装层和 MuJoCo 环境，持有项目 `sync.lock` 后，在独立 ROS 域
+运行默认配置组合回归。它调用随包安装的两个 launch，检查状态接收、软件启动和停止。
+
+```bash
+EXO_SYNC_LOCK_HELD=1 ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=184 \
+  python3 -B tools/project/test_ph_exo_default_launch.py --output .local/validation/唯一目录
+```
+
 test_ref01_manager.py新增--typed，默认仍原接口；按项目锁和ROS隔离域约定运行：
     python3 -B tools/project/test_ref01_manager.py --typed --output .local/validation/唯一目录 --duration 30
 必须实际持有sync.lock并设置EXO_SYNC_LOCK_HELD=1，ROS_DOMAIN_ID=179、ROS_LOCALHOST_ONLY=1。

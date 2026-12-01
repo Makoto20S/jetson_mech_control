@@ -14,6 +14,7 @@ def generate_launch_description():
         DeclareLaunchArgument("config",default_value=str(upper/"config/ph_exo_cycle.yaml")),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(bringup/"launch/ph_exo_fixed_pose.launch.py")),
             launch_arguments={"output":LaunchConfiguration("output"),"command_source":"dynamic_ref_v1",
-                              "profile":"prototype","state":"true"}.items()),
+                              "profile":"prototype","state":"true",
+                              "state_topic":"/ph_exo_manager_launch/ph_exo/state"}.items()),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(upper/"launch/ph_exo_upper.launch.py")),
             launch_arguments={"config":LaunchConfiguration("config")}.items())])
